@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot - RAG Enabled</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-mode">
+    <!-- Login/Signup Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-content">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Login</button>
+                <button class="auth-tab" data-tab="signup">Sign Up</button>
+            </div>
+            <div class="auth-form-container">
+                <form id="loginForm" class="auth-form active">
+                    <h2>Login</h2>
+                    <div class="form-group">
+                        <input type="text" id="loginUsername" placeholder="Username" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Login</button>
+                    <div id="loginError" class="error-message"></div>
+                </form>
+                <form id="signupForm" class="auth-form">
+                    <h2>Sign Up</h2>
+                    <div class="form-group">
+                        <input type="text" id="signupUsername" placeholder="Username" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="signupEmail" placeholder="Email (optional)">
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="signupPassword" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Sign Up</button>
+                    <div id="signupError" class="error-message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel (hidden by default) -->
+    <div class="admin-panel" id="adminPanel" style="display: none;">
+        <div class="admin-header">
+            <h1>Admin Panel</h1>
+            <div class="admin-header-actions">
+                <button id="adminBackBtn" class="admin-btn">Back to Chat</button>
+                <button id="adminLogoutBtn" class="admin-btn">Logout</button>
+            </div>
+        </div>
+        <div class="admin-content">
+            <div class="admin-section">
+                <h2>All Users</h2>
+                <div id="adminUsersList" class="admin-list"></div>
+            </div>
+            <div class="admin-section" id="userChatsSection" style="display: none;">
+                <h2 id="userChatsTitle">User Chats</h2>
+                <div id="adminUserChatsList" class="admin-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <span>+</span> New Chat
+                </button>
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                    <span class="arrow-icon">▶</span>
+                </button>
+            </div>
+            <div class="chat-history" id="chatHistory">
+                <!-- Chat sessions will be loaded here -->
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">▶</button>
+                    <h1 id="chatTitle">New Chat</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-info" id="userInfo"></span>
+                    <button class="admin-btn-header" id="adminBtn" style="display: none;">Admin</button>
+                    <button class="logout-btn" id="logoutBtn">Logout</button>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+                </div>
+            </header>
+            
+            <!-- Document Selector (Hidden, used for selection) -->
+            <select id="documentSelect" multiple style="display: none;">
+                <option value="">No documents selected</option>
+            </select>
+            <span class="doc-count" id="docCount" style="display: none;">0/2</span>
+
+            <!-- Messages Container -->
+            <div class="messages-container" id="messagesContainer">
+                <div class="welcome-message">
+                    <h2>Welcome to AI Chatbot</h2>
+                    <p>Start a conversation or upload documents to enable RAG-powered responses.</p>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Type your message here..."
+                        rows="1"
+                    ></textarea>
+                    <button id="sendBtn" class="send-btn">Send</button>
+                </div>
+                <div class="input-footer">
+                    <span class="char-count" id="charCount">0</span>
+                    <button class="upload-btn" id="uploadBtn">📎 Upload Document</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Document Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload Document</h2>
+                <button class="close-btn" id="closeModal">×</button>
+            </div>
+            <div class="modal-body">
+                <label for="fileInput" class="file-input-label">
+                    <input type="file" id="fileInput" accept=".pdf,.docx,.txt" style="display: none;">
+                    <span class="file-input-button">Choose File</span>
+                    <span class="file-input-text" id="fileInputText">No file chosen</span>
+                </label>
+                <input type="text" id="documentTitle" placeholder="Document title (optional)">
+                <div class="document-list" id="documentList">
+                    <!-- Uploaded documents will be shown here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="confirmation-modal-content">
+            <div class="confirmation-modal-header">
+                <h3 id="confirmationTitle">Confirm Action</h3>
+            </div>
+            <div class="confirmation-modal-body">
+                <p id="confirmationMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="confirmation-modal-footer">
+                <button class="confirmation-btn confirmation-btn-cancel" id="confirmationCancel">Cancel</button>
+                <button class="confirmation-btn confirmation-btn-confirm" id="confirmationConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
+

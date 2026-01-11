@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - AI Chatbot</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-mode">
+    <!-- Admin Login Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-content">
+            <div class="auth-form-container">
+                <form id="adminLoginForm" class="auth-form active">
+                    <h2>Admin Login</h2>
+                    <div class="form-group">
+                        <input type="text" id="adminLoginUsername" placeholder="Username" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="adminLoginPassword" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Login</button>
+                    <div id="adminLoginError" class="error-message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel" style="display: none;">
+        <div class="admin-header">
+            <h1>Admin Panel</h1>
+            <div class="admin-header-actions">
+                <a href="/" class="admin-btn" style="text-decoration: none; display: inline-block;">Back to Chat</a>
+                <button id="adminLogoutBtn" class="admin-btn">Logout</button>
+            </div>
+        </div>
+        <div class="admin-content">
+            <div class="admin-section">
+                <h2>All Users</h2>
+                <div id="adminUsersList" class="admin-list"></div>
+            </div>
+            <div class="admin-section" id="userChatsSection" style="display: none;">
+                <h2 id="userChatsTitle">User Chats</h2>
+                <div id="adminUserChatsList" class="admin-list"></div>
+            </div>
+            <div class="admin-section" id="chatMessagesSection" style="display: none;">
+                <h2 id="chatMessagesTitle">Chat Messages</h2>
+                <button id="backToChatsBtn" class="admin-btn" style="margin-bottom: 16px;">← Back to Chats</button>
+                <div id="adminChatMessagesList" class="admin-messages-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>
+
